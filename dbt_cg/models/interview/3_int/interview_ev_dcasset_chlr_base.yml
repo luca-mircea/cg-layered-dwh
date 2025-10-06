@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: interview_ev_dcasset_chlr_base
+    description: >
+      Incremental model building **hourly aggregates per asset** from minute-grain
+      EHS_OUT event data, pivoted so that each datapoint (e.g., TEMPERATURE, HUMIDITY)
+      has its own columns for average and standard deviation. 
+      One row per combination of customer_short_code, dc_site_code, asset_id, and event_dth.
+    config:
+      tags: ['interview']
+      materialized: incremental
+      incremental_strategy: merge
+      unique_key: ['customer_short_code', 'dc_site_code', 'asset_id', 'event_dth']
+      cluster_by: ['customer_short_code', 'dc_site_code']
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_short_code
+            - dc_site_code
+            - asset_id
+            - event_dth
+
+    columns:
+      - name: customer_short_code
+        description: Short code identifying the customer.
+        tests:
+          - not_null
+
+      - name: dc_site_code
+        description: Code representing the datacenter site.
+        tests:
+          - not_null
+
+      - name: asset_id
+        description: Unique identifier of the chiller asset.
+        tests:
+          - not_null
+
+      - name: event_dth
+        description: Hourly timestamp derived from minute-grain `event_dts`.
+        tests:
+          - not_null
+
+      - name: TEMPERATURE_avg
+        description: Hourly average of TEMPERATURE metric for the asset.
+
+      - name: TEMPERATURE_stddev
+        description: Hourly standard deviation of TEMPERATURE metric.
+
+      - name: HUMIDITY_avg
+        description: Hourly average of HUMIDITY metric for the asset.
+
+      - name: HUMIDITY_stddev
+        description: Hourly standard deviation of HUMIDITY metric.

@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: interview_bc_dcasset_crah
+    description: >
+      Intermediate model providing one row per asset with stable asset-level attributes.
+      Each record represents a unique CRAH asset identified by customer, site, and asset ID.
+      The model combines asset metadata with identifiers from the unified asset table.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_short_code
+            - dc_site_code
+            - asset_id
+
+    columns:
+      - name: customer_short_code
+        description: >
+          Short code identifying the customer that owns or operates the asset.
+        data_tests:
+          - not null
+
+      - name: dc_site_code
+        description: >
+          Code representing the data collection (DC) site where the asset is installed.
+        data_tests:
+          - not null
+
+      - name: asset_id
+        description: >
+          Unique identifier of the asset within the customer-site hierarchy.
+        data_tests:
+          - not null
+
+      - name: asset_type
+        description: >
+          Type of asset.
+        data_tests:
+          - not null
+
+      - name: manufacturer
+        description: >
+          Manufacturer of the asset, as reported in the asset metadata source.
+
+      - name: model
+        description: >
+          Model designation or product type of the asset.
+
+      - name: commissioning_date
+        description: >
+          Date when the asset was commissioned or first brought into operation.
+
+      - name: capacity_kw
+        description: >
+          Nominal capacity of the asset, expressed in kilowatts (kW).

@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: interview_model_ehs_out
+    description: >
+      This model enriches raw sensor data with standardized datapoint names
+      and ensures consistent event timestamps per asset by filling missing
+      values with the latest known timestamp.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:  # note: dbt_utils needs installation I think
+          combination_of_columns:
+            - customer_short_code
+            - dc_site_code
+            - asset_id
+            - event_dts
+            - datapoint
+
+    columns:
+      - name: customer_short_code
+        description: >
+          Short code identifying the customer to whom this data relates.
+        data_tests:
+          - not_null
+
+      - name: dc_site_code
+        description: >
+          Code representing the data center (DC) site associated with the asset.
+        data_tests:
+          - not_null
+
+      - name: asset_id
+        description: >
+          Unique identifier of the physical or logical asset being monitored. Note: not unique in dataset
+        data_tests:
+          - not_null
+
+      - name: event_dts
+        description: >
+          Timestamp of the recorded event. If missing in the raw data, it is
+          filled using the latest available event timestamp for the same
+          customer, site, and asset.
+        data_tests:
+          - not_null
+
+      - name: datapoint
+        description: >
+          Standardized datapoint name that classifies the type of measurement
+          or event (e.g., temperature, humidity).
+        data_tests:
+          - not_null
+
+      - name: metric_value
+        description: >
+          Numeric or categorical value of the datapoint, already converted
+          into standard units or formats in the previous transformation layer.
+          Can be NULL in case of missing data
